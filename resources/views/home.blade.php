@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
 @section('content')
-    @php
+    {{-- @php
 
-    @endphp
+    @endphp --}}
 
     <div class="{{ $isLight ? 'bg-[#f1f7f3] text-gray-800' : 'bg-[#121c18] text-white' }} min-h-screen">
 
@@ -39,8 +39,10 @@
 
                 <!-- SEARCH -->
                 <!-- SEARCH BAR FORM -->
+
+
                 <form action="" method="GET"
-                    class="{{ $isLight ? 'bg-white/90 border-emerald-300 shadow-lg text-gray-800' : 'bg-[#182621]/90 border-emerald-600/30 shadow-xl text-white' }} backdrop-blur-md p-2 rounded-2xl border max-w-xl flex items-center transition-colors">
+                    class="{{ $isLight ? 'bg-white/90 border-emerald-300 shadow-lg text-gray-800' : 'bg-[#182621]/90 border-emerald-600/30 shadow-xl text-white' }} backdrop-blur-md p-2 rounded-2xl border max-w-xl flex items-center transition-colors w-100%">
 
                     <!-- Jika ada filter tanggal yang sedang aktif, kita sertakan juga agar tidak ikut terhapus saat melakukan pencarian -->
                     @if (request('tanggal_sewa'))
@@ -62,7 +64,46 @@
                     </button>
                 </form>
 
-            </div>
+
+                <div class="w-full flex justify-end pt-10 font-sans">
+                    <div id="nav-tabs"
+                        class="bg-[#0B251C] p-1.5 rounded-2xl grid grid-cols-1 sm:grid-cols-2 gap-1.5 shadow-lg">
+
+                        <!-- Katalog Alat Pendakian -->
+                        <a href="{{ route('home') }}"
+                            class="nav-item flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-xl font-semibold text-sm transition-all duration-200 bg-[#F5A623] text-[#0B251C] shadow-md">
+
+                            <i data-lucide="tent" class="w-5 h-5"></i>
+
+                            <span>Katalog Alat Pendakian</span>
+
+                            <span
+                                class="badge text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-black/15 text-[#0B251C]">
+                                SEWA
+                            </span>
+                        </a>
+
+                        <!-- Vendor & Destinasi Gunung -->
+                        <a href="{{ route('katalogalat.detail') }}"
+                            class="nav-item flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-xl font-semibold text-sm transition-all duration-200 text-gray-300 hover:text-white hover:bg-white/5">
+
+                            <i data-lucide="mountain" class="w-5 h-5"></i>
+
+                            <span>Vendor & Destinasi Gunung</span>
+
+                            <span
+                                class="badge text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#133B2E] text-emerald-400">
+                                DIREKTORI
+                            </span>
+                        </a>
+
+                    </div>
+                </div>
+
+
+
+
+
         </section>
 
 
@@ -215,7 +256,7 @@
                                 class="{{ $isLight
                                     ? 'bg-white border-gray-300 text-gray-700 hover:bg-emerald-50'
                                     : 'bg-[#121c18] border-emerald-600/40 text-emerald-200 hover:bg-emerald-900/60' }}
-        border text-xs font-medium px-4 py-2.5 rounded-xl flex items-center gap-2 transition shadow-sm cursor-pointer">
+                                    border text-xs font-medium px-4 py-2.5 rounded-xl flex items-center gap-2 transition shadow-sm cursor-pointer">
 
                                 <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-gray-500"></i>
                                 <span>Semua Filter</span>
@@ -293,16 +334,16 @@
 
                                         <!-- Tombol Aksi (Lihat Detail & Tombol Sewa) -->
                                         <div class="flex items-center gap-2">
-                                            <a href="#"
+                                            <a href="{{ route('katalogalat.detail') }}"
                                                 class="{{ $isLight ? 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border-emerald-200' : 'text-emerald-300 hover:text-white bg-emerald-950/80 hover:bg-emerald-900 border-emerald-800/60' }} flex-1 text-center text-xs font-medium py-2 rounded-xl border transition">
                                                 Lihat Detail
                                             </a>
 
-                                            <button type="submit"
+                                            <a href="{{ route('katalogalat.keranjang') }}"
                                                 class="flex-1 bg-[#0f382b] hover:bg-[#164e3d] text-emerald-100 text-xs font-bold py-2 rounded-xl transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
                                                 <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
                                                 Sewa
-                                            </button>
+                                            </a>
                                         </div>
                                     </form>
 
@@ -311,7 +352,7 @@
                                 <!-- Jika BELUM memilih tanggal sewa, tombol Sewa disembunyikan -->
                                 <div
                                     class="mt-4 pt-3 border-t {{ $isLight ? 'border-gray-100' : 'border-emerald-900/40' }}">
-                                    <a href="#"
+                                    <a href="{{ route('katalogalat.detail') }}"
                                         class="{{ $isLight ? 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border-emerald-200' : 'text-emerald-300 hover:text-white bg-emerald-950/80 hover:bg-emerald-900 border-emerald-800/60' }} block text-center text-xs font-medium py-2 rounded-xl border transition">
                                         Lihat Detail
                                     </a>
@@ -341,29 +382,32 @@
             const monthYearTitle = document.getElementById("month-year-title");
             const btnLanjut = document.getElementById("btn-lanjut");
             const inputTanggalSewa = document.getElementById("input-tanggal-sewa");
+            const buttonText = document.getElementById("button-text");
             const filterForm = document.getElementById("filter-form");
 
-            if (!btn || !dropdown) return;
-
             const monthNames = [
-                'JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI',
-                'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'
+                "JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI",
+                "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"
             ];
 
-            // Ambil tanggal sewa yang sudah tersimpan di input PHP
-            let savedDate = inputTanggalSewa.value.trim();
-
-            let currentMonth = 10;
-            let currentYear = 2026;
+            const now = new Date();
+            let currentMonth = now.getMonth();
+            let currentYear = now.getFullYear();
             let selectedStart = null;
             let selectedEnd = null;
 
-            // Baca tanggal sebelumnya dari format:
-            // 11 NOVEMBER 2026
-            // 11 – 13 NOVEMBER 2026
+            // Ambil tanggal awal dari input, URL query (?tanggal_sewa=...), atau sessionStorage
+            const urlParams = new URLSearchParams(window.location.search);
+            const savedDate = (
+                (inputTanggalSewa && inputTanggalSewa.value.trim()) ||
+                urlParams.get("tanggal_sewa") ||
+                sessionStorage.getItem("selectedTanggalSewa") ||
+                ""
+            ).trim();
+
             if (savedDate) {
                 const match = savedDate.match(
-                    /^(\d{1,2})(?:\s*[–-]\s*(\d{1,2}))?\s+([A-Z]+)\s+(\d{4})$/i
+                    /^(\d{1,2})(?:\s*[–-]\s*(\d{1,2}))?\s+([A-ZÀ-ÿ]+)\s+(\d{4})$/i
                 );
 
                 if (match) {
@@ -371,7 +415,6 @@
                     const endDay = match[2] ? parseInt(match[2], 10) : null;
                     const monthName = match[3].toUpperCase();
                     const year = parseInt(match[4], 10);
-
                     const monthIndex = monthNames.indexOf(monthName);
 
                     if (monthIndex !== -1) {
@@ -379,50 +422,37 @@
                         currentYear = year;
                         selectedStart = startDay;
                         selectedEnd = endDay;
+
+                        if (inputTanggalSewa && !inputTanggalSewa.value.trim()) {
+                            inputTanggalSewa.value = savedDate;
+                        }
+                        if (buttonText) {
+                            buttonText.innerText = savedDate;
+                        }
                     }
                 }
             }
 
-            // Toggle Dropdown
-            btn.addEventListener("click", function(e) {
-                e.stopPropagation();
-                dropdown.classList.toggle("hidden");
-                if (chevron) chevron.classList.toggle("rotate-180");
-                renderCalendar();
-            });
-
-            // Mencegah klik di dalam dropdown menutup dirinya
-            dropdown.addEventListener("click", function(e) {
-                e.stopPropagation();
-            });
-
-            // Klik di luar -> Tutup dropdown
-            document.addEventListener("click", function(e) {
-                if (!dropdown.contains(e.target) && !btn.contains(e.target)) {
-                    dropdown.classList.add("hidden");
-                    if (chevron) chevron.classList.remove("rotate-180");
-                }
-            });
-
-            // Render Tanggal
             function renderCalendar() {
+                if (!calendarGrid || !monthYearTitle) return;
+
                 monthYearTitle.innerText = `${monthNames[currentMonth]} ${currentYear}`;
                 calendarGrid.innerHTML = "";
 
-                let firstDayIndex = new Date(currentYear, currentMonth, 1).getDay();
-                let offset = firstDayIndex === 0 ? 6 : firstDayIndex - 1;
-                let totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+                const firstDayIndex = new Date(currentYear, currentMonth, 1).getDay();
+                const offset = firstDayIndex === 0 ? 6 : firstDayIndex - 1;
+                const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
 
                 for (let i = 0; i < offset; i++) {
                     calendarGrid.appendChild(document.createElement("div"));
                 }
 
                 for (let day = 1; day <= totalDays; day++) {
-                    let dayBtn = document.createElement("button");
+                    const dayBtn = document.createElement("button");
                     dayBtn.type = "button";
                     dayBtn.innerText = day;
 
-                    let baseClass =
+                    const baseClass =
                         "w-8 h-8 mx-auto flex items-center justify-center rounded-full transition-all text-gray-800 hover:bg-emerald-100 cursor-pointer ";
 
                     if (day === selectedStart || day === selectedEnd) {
@@ -452,62 +482,91 @@
                 }
             }
 
-            // Navigasi Bulan
-            document.getElementById("prev-month").addEventListener("click", function(e) {
-                e.stopPropagation();
-                if (currentMonth === 0) {
-                    currentMonth = 11;
-                    currentYear--;
-                } else {
-                    currentMonth--;
-                }
-                renderCalendar();
-            });
+            if (btn && dropdown) {
+                btn.addEventListener("click", function(e) {
+                    e.stopPropagation();
+                    dropdown.classList.toggle("hidden");
+                    if (chevron) chevron.classList.toggle("rotate-180");
+                    renderCalendar();
+                });
 
-            document.getElementById("next-month").addEventListener("click", function(e) {
-                e.stopPropagation();
-                if (currentMonth === 11) {
-                    currentMonth = 0;
-                    currentYear++;
-                } else {
-                    currentMonth++;
-                }
-                renderCalendar();
-            });
+                dropdown.addEventListener("click", function(e) {
+                    e.stopPropagation();
+                });
 
-            // Tombol LANJUT -> Submit Form tanpa kembali ke atas
-            btnLanjut.addEventListener("click", function(e) {
-                e.stopPropagation();
+                document.addEventListener("click", function(e) {
+                    if (!dropdown.contains(e.target) && !btn.contains(e.target)) {
+                        dropdown.classList.add("hidden");
+                        if (chevron) chevron.classList.remove("rotate-180");
+                    }
+                });
+            }
 
-                if (selectedStart && selectedEnd) {
-                    let mName = monthNames[currentMonth];
-                    inputTanggalSewa.value = `${selectedStart} – ${selectedEnd} ${mName} ${currentYear}`;
+            const prevMonthBtn = document.getElementById("prev-month");
+            const nextMonthBtn = document.getElementById("next-month");
 
-                } else if (selectedStart) {
-                    let mName = monthNames[currentMonth];
-                    inputTanggalSewa.value = `${selectedStart} ${mName} ${currentYear}`;
+            if (prevMonthBtn) {
+                prevMonthBtn.addEventListener("click", function(e) {
+                    e.stopPropagation();
+                    if (currentMonth === 0) {
+                        currentMonth = 11;
+                        currentYear--;
+                    } else {
+                        currentMonth--;
+                    }
+                    renderCalendar();
+                });
+            }
 
-                } else {
-                    alert("Silakan pilih tanggal terlebih dahulu!");
-                    return;
-                }
+            if (nextMonthBtn) {
+                nextMonthBtn.addEventListener("click", function(e) {
+                    e.stopPropagation();
+                    if (currentMonth === 11) {
+                        currentMonth = 0;
+                        currentYear++;
+                    } else {
+                        currentMonth++;
+                    }
+                    renderCalendar();
+                });
+            }
 
-                // Simpan posisi scroll sebelum halaman dimuat ulang
-                sessionStorage.setItem(
-                    "hikeMateScrollPosition",
-                    window.scrollY
-                );
+            if (btnLanjut) {
+                btnLanjut.addEventListener("click", function(e) {
+                    e.stopPropagation();
 
-                // Kirim form
-                filterForm.submit();
-            });
-        });
+                    const mName = monthNames[currentMonth];
+                    let formattedDate = "";
 
+                    if (selectedStart && selectedEnd) {
+                        formattedDate = `${selectedStart} – ${selectedEnd} ${mName} ${currentYear}`;
+                    } else if (selectedStart) {
+                        formattedDate = `${selectedStart} ${mName} ${currentYear}`;
+                    } else {
+                        alert("Silakan pilih tanggal terlebih dahulu!");
+                        return;
+                    }
 
-        document.addEventListener("DOMContentLoaded", function() {
+                    if (inputTanggalSewa) {
+                        inputTanggalSewa.value = formattedDate;
+                    }
+                    if (buttonText) {
+                        buttonText.innerText = formattedDate;
+                    }
+                    sessionStorage.setItem("selectedTanggalSewa", formattedDate);
+                    sessionStorage.setItem("hikeMateScrollPosition", String(window.scrollY));
+
+                    if (dropdown) dropdown.classList.add("hidden");
+                    if (chevron) chevron.classList.remove("rotate-180");
+
+                    if (filterForm) {
+                        filterForm.submit();
+                    }
+                });
+            }
+
+            // Kembalikan & simpan posisi scroll tanpa loncat ke atas
             const scrollKey = "hikeMateScrollPosition";
-
-            // Kembalikan posisi scroll setelah halaman selesai dimuat
             const savedPosition = sessionStorage.getItem(scrollKey);
 
             if (savedPosition !== null) {
@@ -516,12 +575,10 @@
                         top: Number(savedPosition),
                         behavior: "instant"
                     });
-
                     sessionStorage.removeItem(scrollKey);
                 });
             }
 
-            // Simpan posisi ketika link menuju halaman yang sama diklik
             document.querySelectorAll("a[href]").forEach(function(link) {
                 link.addEventListener("click", function(event) {
                     if (
@@ -535,28 +592,93 @@
                         return;
                     }
 
-                    const url = new URL(link.href, window.location.href);
+                    const href = link.getAttribute("href");
+                    if (!href || href.startsWith("#")) return;
 
-                    if (
-                        url.origin === window.location.origin &&
-                        url.pathname === window.location.pathname &&
-                        !url.hash
-                    ) {
-                        sessionStorage.setItem(
-                            scrollKey,
-                            window.scrollY
-                        );
+                    const url = new URL(link.href, window.location.href);
+                    if (url.origin === window.location.origin) {
+                        sessionStorage.setItem(scrollKey, String(window.scrollY));
                     }
                 });
             });
 
-            // Simpan posisi ketika form Cari, Filter, atau Sewa dikirim
             document.querySelectorAll("form").forEach(function(form) {
                 form.addEventListener("submit", function() {
-                    sessionStorage.setItem(
-                        scrollKey,
-                        window.scrollY
+                    sessionStorage.setItem(scrollKey, String(window.scrollY));
+                });
+            });
+
+            // Switcher Katalog & Vendor (warna kuning saat dipilih, mendukung mode terang & gelap)
+            const items = document.querySelectorAll("#nav-tabs .nav-item");
+            const panels = document.querySelectorAll(".tab-panel");
+
+            function activateTab(selectedItem) {
+                if (!selectedItem) return;
+
+                const isLightMode =
+                    document.documentElement.classList.contains("light") ||
+                    document.body.classList.contains("light") ||
+                    document.body.dataset.theme === "light";
+
+                const activeBtnClasses = ["bg-[#F5A623]", "text-[#0B251C]", "shadow-md"];
+                const inactiveBtnClasses = isLightMode ? ["text-gray-700", "hover:text-[#0B251C]",
+                    "hover:bg-emerald-50"
+                ] : ["text-gray-300", "hover:text-white", "hover:bg-white/5"];
+
+                const activeBadgeClasses = ["bg-black/15", "text-[#0B251C]"];
+                const inactiveBadgeClasses = isLightMode ? ["bg-emerald-100", "text-emerald-800"] : ["bg-[#133B2E]",
+                    "text-emerald-400"
+                ];
+
+                items.forEach(function(el) {
+                    el.classList.remove(
+                        "bg-[#F5A623]", "text-[#0B251C]", "shadow-md",
+                        "text-gray-300", "text-gray-700", "hover:text-white",
+                        "hover:text-[#0B251C]", "hover:bg-white/5", "hover:bg-emerald-50"
                     );
+                    el.classList.add(...inactiveBtnClasses);
+
+                    const badge = el.querySelector(".badge");
+                    if (badge) {
+                        badge.classList.remove(
+                            "bg-black/15", "text-[#0B251C]",
+                            "bg-[#133B2E]", "text-emerald-400",
+                            "bg-emerald-100", "text-emerald-800"
+                        );
+                        badge.classList.add(...inactiveBadgeClasses);
+                    }
+                });
+
+                selectedItem.classList.remove(...inactiveBtnClasses);
+                selectedItem.classList.add(...activeBtnClasses);
+
+                const activeBadge = selectedItem.querySelector(".badge");
+                if (activeBadge) {
+                    activeBadge.classList.remove(...inactiveBadgeClasses);
+                    activeBadge.classList.add(...activeBadgeClasses);
+                }
+
+                if (panels.length > 0) {
+                    panels.forEach(function(panel) {
+                        panel.classList.add("hidden");
+                    });
+                    const targetId = selectedItem.getAttribute("data-target");
+                    if (targetId) {
+                        const targetPanel = document.getElementById(targetId);
+                        if (targetPanel) {
+                            targetPanel.classList.remove("hidden");
+                        }
+                    }
+                }
+            }
+
+            items.forEach(function(item) {
+                item.addEventListener("click", function(e) {
+                    const targetId = item.getAttribute("data-target");
+                    if (targetId) {
+                        e.preventDefault();
+                    }
+                    activateTab(item);
                 });
             });
         });
