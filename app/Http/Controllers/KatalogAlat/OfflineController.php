@@ -14,7 +14,7 @@ class OfflineController extends Controller
     $isLight = $isLight ?? true;
     $kodePemesanan = $kodePemesanan ?? session('kode_pemesanan', 'HM-20261012-0001');
 
-        return view('katalogalat.offline.index', compact('isLight', 'kodePemesanan'));
+        return view('katalogalat.offline.index', compact('isLight','kodePemesanan' ));
        
     }
 }

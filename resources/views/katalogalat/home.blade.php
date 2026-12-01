@@ -84,7 +84,7 @@
                         </a>
 
                         <!-- Vendor & Destinasi Gunung -->
-                        <a href="{{ route('katalogalat.detail') }}"
+                        <a href="{{ route('vendor.home') }}"
                             class="nav-item flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-xl font-semibold text-sm transition-all duration-200 text-gray-300 hover:text-white hover:bg-white/5">
 
                             <i data-lucide="mountain" class="w-5 h-5"></i>

@@ -6,7 +6,7 @@
 
 
 <div id="modal-sukses-offline"
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px] {{ ($bukaOffline ?? false) ? '' : 'hidden' }}"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px] {{ ($bukaOffline ?? true) ? '' : 'hidden' }}"
     role="dialog" aria-modal="true">
 
     <div class="w-full max-w-md rounded-2xl border-2 p-6 sm:p-8 text-center shadow-2xl transition-colors space-y-4 {{ $isLight ? 'bg-white border-[#22a05b] text-gray-800' : 'bg-[#12221b] border-emerald-400 text-emerald-50' }}">

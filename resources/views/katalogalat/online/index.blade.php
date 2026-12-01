@@ -1,12 +1,11 @@
-@php
-    $isLight = $isLight ?? true;
-    $kodePemesanan = $kodePemesanan ?? session('kode_pemesanan', 'HM-20261012-0001');
-    $waToko = $waToko ?? '6281234567890';
-    $pesanWa = urlencode("Halo Admin, saya ingin konfirmasi pengajuan sewa alat dengan No. Pemesanan: {$kodePemesanan}");
-@endphp
+
+
+@extends('layouts.app')
+
+@section('content')
 
 <div id="modal-sukses-online"
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px] {{ ($bukaOnline ?? false) ? '' : 'hidden' }}"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px] {{ ($bukaOnline ?? true) ? '' : 'hidden' }}"
     role="dialog" aria-modal="true">
 
     <div class="w-full max-w-md rounded-2xl border-2 p-6 sm:p-8 text-center shadow-2xl transition-colors space-y-4 {{ $isLight ? 'bg-white border-[#22a05b] text-gray-800' : 'bg-[#12221b] border-emerald-400 text-emerald-50' }}">
@@ -54,3 +53,5 @@
 
     </div>
 </div>
+
+@endsection

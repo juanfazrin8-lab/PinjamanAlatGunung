@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\KatalogAlat;
 
+use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -92,7 +93,7 @@ class HomeController extends Controller
             });
         }
 
-    return view('home', compact('isLight', 'categories', 'products', 'selectedCategory'));
+    return view('katalogalat.home', compact('isLight', 'categories', 'products', 'selectedCategory'));
 }
 }
 

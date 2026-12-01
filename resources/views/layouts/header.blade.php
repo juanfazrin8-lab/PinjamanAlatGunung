@@ -24,7 +24,7 @@
             </button>
 
             <!-- Tombol Login Admin -->
-            <a href="#"
+            <a href="{{ route('admin.login') }}"
                 class="{{ $isLight ? 'bg-white hover:bg-emerald-50 text-gray-700 border-gray-300' : 'bg-emerald-800/60 hover:bg-emerald-700/80 border-emerald-600/40 text-emerald-100' }} flex items-center gap-2 border px-4 py-2 rounded-xl text-sm font-medium transition shadow-sm">
                 <i data-lucide="user" class="w-4 h-4 {{ $isLight ? 'text-emerald-600' : 'text-emerald-300' }}"></i> 
                 <span>Login Admin</span>
