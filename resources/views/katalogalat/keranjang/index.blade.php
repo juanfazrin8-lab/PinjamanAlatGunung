@@ -206,7 +206,7 @@
                         </span>
                     </div>
 
-                    <form action="#" method="POST">
+                    <form action="{{ route('katalogalat.peminjaman') }}" method="POST">
                         @csrf
                         <button type="submit"
                             class="w-full py-3.5 px-5 rounded-xl font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition shadow-md cursor-pointer {{ $isLight ? 'bg-[#175936] hover:bg-[#11462a] text-white' : 'bg-[#F5A623] hover:bg-[#e09515] text-[#0B251C]' }}">

@@ -44,4 +44,41 @@ class PeminjamanController extends Controller
             'items'
         ));
     }
+
+    public function store(Request $request)
+    {
+        // 1. Validasi Input (Termasuk metode dan data penyewa)
+        $validatedData = $request->validate([
+            'nama_lengkap' => 'required|string|max:255',
+            'no_whatsapp' => 'required|string|max:20',
+            'no_identitas' => 'required|string|max:50',
+            'email' => 'nullable|email',
+            'metode_peminjaman' => 'required|in:online,offline',
+            'catatan_tambahan' => 'nullable|string',
+            // Validasi item keranjang (jika dikirim dari form)
+            'items' => 'nullable|array', 
+        ]);
+
+        // 2. Generate Nomor Pesanan Otomatis
+        // Format: HM-YYYYMMDD-RANDOM (Contoh: HM-20231201-1234)
+        $noPesanan = 'HM-' . date('Ymd') . '-' . rand(1000, 9999);
+
+        // 3. Proses Simpan Data (Contoh: Simpan ke Database)
+        // CATATAN: Di sini Anda bisa menambahkan kode untuk menyimpan data ke Model/Database
+        // Contoh:
+        // Peminjaman::create([
+        //     'no_pesanan' => $noPesanan,
+        //     'nama_lengkap' => $validatedData['nama_lengkap'],
+        //     'no_whatsapp' => $validatedData['no_whatsapp'],
+        //     'no_identitas' => $validatedData['no_identitas'],
+        //     'metode' => $validatedData['metode_peminjaman'],
+        //     ...
+        // ]);
+
+        // 4. Redirect Kembali dengan Session Flash (Memicu Popup di Blade)
+        return redirect()->route('katalogalat.peminjaman')->with('sukses_peminjaman', [
+            'metode' => $validatedData['metode_peminjaman'],
+            'no_pesanan' => $noPesanan
+        ]);
+    }
 }
