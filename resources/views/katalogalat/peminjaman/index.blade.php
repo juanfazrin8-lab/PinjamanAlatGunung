@@ -313,27 +313,7 @@
                 </div>
             </div>
 
-            <!-- 3. FOOTER JAMINAN -->
-            <div
-                class="pt-2 pb-4 border-t flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs {{ $isLight ? 'border-gray-200 text-gray-600' : 'border-emerald-900/60 text-emerald-300/75' }}">
-                <div class="flex items-start sm:items-center gap-2.5">
-                    <span
-                        class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 {{ $isLight ? 'bg-emerald-100 text-[#1b5e3a]' : 'bg-emerald-950 text-emerald-400' }}">🛡</span>
-                    <div>
-                        <div class="font-bold {{ $isLight ? 'text-gray-800' : 'text-emerald-100' }}">
-                            Jaminan Alat Bersih &amp; Steril
-                        </div>
-                        <div class="text-[11px] {{ $isLight ? 'text-gray-500' : 'text-emerald-300/65' }}">
-                            Setiap tenda, matras, dan sleeping bag dicuci serta diuji kelayakannya sebelum disewakan.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-4 text-[11px] font-semibold">
-                    <span>✓ 100% Siap Pakai</span>
-                    <span>✦ Bisa Ambil di Basecamp</span>
-                </div>
-            </div>
+           
 
         </form>
     </div>

@@ -1,9 +1,11 @@
 @extends('layouts.app')
 
 @section('content')
-    {{-- @php
-
-    @endphp --}}
+    @php
+        $tanggalHariIni = now()->format('Y-m-d');
+        $tanggalSewa = request('tanggal_sewa');
+        $tanggalKembali = request('tanggal_kembali');
+    @endphp
 
     <div class="{{ $isLight ? 'bg-[#f1f7f3] text-gray-800' : 'bg-[#121c18] text-white' }} min-h-screen">
 
@@ -37,23 +39,21 @@
                     </p>
                 </div>
 
-                <!-- SEARCH -->
-                <!-- SEARCH BAR FORM -->
+                <!-- SEARCH BAR -->
+                <form action="{{ route('home') }}" method="GET"
+                    class="{{ $isLight ? 'bg-white/90 border-emerald-300 shadow-lg text-gray-800' : 'bg-[#182621]/90 border-emerald-600/30 shadow-xl text-white' }} backdrop-blur-md p-2 rounded-2xl border max-w-xl flex items-center transition-colors w-full">
 
+                    <input type="hidden" name="tanggal_sewa" value="{{ $tanggalSewa }}">
+                    <input type="hidden" name="tanggal_kembali" value="{{ $tanggalKembali }}">
 
-                <form action="" method="GET"
-                    class="{{ $isLight ? 'bg-white/90 border-emerald-300 shadow-lg text-gray-800' : 'bg-[#182621]/90 border-emerald-600/30 shadow-xl text-white' }} backdrop-blur-md p-2 rounded-2xl border max-w-xl flex items-center transition-colors w-100%">
-
-                    <!-- Jika ada filter tanggal yang sedang aktif, kita sertakan juga agar tidak ikut terhapus saat melakukan pencarian -->
-                    @if (request('tanggal_sewa'))
-                        <input type="hidden" name="tanggal_sewa" value="{{ request('tanggal_sewa') }}">
+                    @if (request('category'))
+                        <input type="hidden" name="category" value="{{ request('category') }}">
                     @endif
 
                     <div class="pl-3 {{ $isLight ? 'text-emerald-600' : 'text-emerald-400' }}">
                         <i data-lucide="search" class="w-5 h-5"></i>
                     </div>
 
-                    <!-- Berikan name="cari" agar terbaca oleh request('cari') di Controller/Blade PHP -->
                     <input type="text" name="cari" value="{{ request('cari') }}"
                         placeholder="Cari alat pendakian (contoh: tenda, carrier, sleeping bag)..."
                         class="w-full bg-transparent border-none {{ $isLight ? 'text-gray-900 placeholder:text-gray-400' : 'text-white placeholder:text-emerald-300/50' }} px-3 py-2 text-sm focus:outline-none">
@@ -64,17 +64,15 @@
                     </button>
                 </form>
 
-
-                <div class="w-full flex justify-end pt-10 font-sans">
+                <!-- NAVIGATION -->
+                <div class="w-full flex justify-end pt-20 pb-20 font-sans">
                     <div id="nav-tabs"
                         class="bg-[#0B251C] p-1.5 rounded-2xl grid grid-cols-1 sm:grid-cols-2 gap-1.5 shadow-lg">
 
-                        <!-- Katalog Alat Pendakian -->
                         <a href="{{ route('home') }}"
                             class="nav-item flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-xl font-semibold text-sm transition-all duration-200 bg-[#F5A623] text-[#0B251C] shadow-md">
 
                             <i data-lucide="tent" class="w-5 h-5"></i>
-
                             <span>Katalog Alat Pendakian</span>
 
                             <span
@@ -83,12 +81,10 @@
                             </span>
                         </a>
 
-                        <!-- Vendor & Destinasi Gunung -->
                         <a href="{{ route('vendor.home') }}"
                             class="nav-item flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-xl font-semibold text-sm transition-all duration-200 text-gray-300 hover:text-white hover:bg-white/5">
 
                             <i data-lucide="mountain" class="w-5 h-5"></i>
-
                             <span>Vendor & Destinasi Gunung</span>
 
                             <span
@@ -100,12 +96,8 @@
                     </div>
                 </div>
 
-
-
-
-
+            </div>
         </section>
-
 
         <!-- MAIN CONTENT -->
         <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10 w-full">
@@ -126,18 +118,20 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
 
                     @foreach ($categories as $category)
-                        {{-- DEFINE VARIABEL DISINI SEBELUM DIGUNAKAN --}}
                         @php
                             $isActive = request('category') === $category['slug'];
                         @endphp
 
-                        <a href="{{ route('home', array_merge(request()->only('tanggal_sewa'), ['category' => $category['slug']])) }}"
+                        <a href="{{ route(
+                            'home',
+                            array_merge(request()->only('tanggal_sewa', 'tanggal_kembali', 'cari'), ['category' => $category['slug']]),
+                        ) }}"
                             class="{{ $isActive
                                 ? 'border-emerald-500 bg-emerald-950/40 ring-2 ring-emerald-500/50'
                                 : ($isLight
                                     ? 'bg-white border-gray-200 hover:border-emerald-400 shadow-sm'
                                     : 'bg-[#182621] border-emerald-900/60 hover:border-emerald-500/50 shadow-md') }}
-                                     border rounded-2xl p-5 text-center transition group flex flex-col items-center justify-center gap-3">
+                                border rounded-2xl p-5 text-center transition group flex flex-col items-center justify-center gap-3">
 
                             <div
                                 class="{{ $isLight ? 'bg-emerald-50' : 'bg-emerald-950/60 group-hover:bg-emerald-900/60' }} text-emerald-600 p-3 rounded-xl transition">
@@ -153,17 +147,17 @@
                                     {{ $category['total'] }}
                                 </span>
                             </div>
+
                         </a>
                     @endforeach
 
                 </div>
             </section>
 
-
             <!-- KATALOG PRODUK -->
             <section class="space-y-4">
 
-                <!-- HEADER KATALOG -->
+                <!-- HEADER KATALOG DAN FILTER TANGGAL -->
                 <div
                     class="{{ $isLight ? 'bg-[#e8f1eb] border-emerald-200' : 'bg-[#182621] border-emerald-900/60' }} flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-2xl border">
 
@@ -173,514 +167,304 @@
                         </h2>
 
                         <p class="text-xs sm:text-sm {{ $isLight ? 'text-gray-500' : 'text-emerald-100/70' }}">
-                            Daftar perlengkapan pendakian yang tersedia untuk disewa.
+                            Pilih tanggal sewa dan tanggal kembali perlengkapan pendakian.
                         </p>
                     </div>
 
+                    <!-- FORM TANGGAL -->
+                    <form action="{{ route('home') }}" method="GET" id="filter-form"
+                        class="flex flex-wrap items-end gap-3">
 
-                    <div class="flex flex-wrap items-center gap-3">
+                        <!-- TANGGAL SEWA -->
+                        <div class="space-y-1">
 
-                        @php
-                            $tanggalSewa = request('tanggal_sewa');
-                        @endphp
+                            <label for="tanggal_sewa"
+                                class="block text-xs font-semibold {{ $isLight ? 'text-gray-700' : 'text-emerald-200' }}">
 
-                        <!-- 1. Banner Warning (Muncul hanya jika belum ada tanggal di URL) -->
-                        <div id="warning-banner"
-                            class="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 text-amber-600 text-xs px-3 py-2 rounded-xl w-fit {{ $tanggalSewa ? 'hidden' : '' }}">
-                            <i data-lucide="alert-circle" class="w-4 h-4 text-amber-500 shrink-0"></i>
-                            <span>Tentukan Tanggal Sewa Terlebih Dahulu</span>
+                                <i data-lucide="calendar-check" class="w-3.5 h-3.5 inline"></i>
+                                Tanggal Sewa
+                            </label>
+
+                            <input type="date" id="tanggal_sewa" name="tanggal_sewa" value="{{ $tanggalSewa }}"
+                                min="{{ $tanggalHariIni }}" required
+                                class="{{ $isLight ? 'bg-white border-gray-300 text-gray-800' : 'bg-[#121c18] border-emerald-600/40 text-white' }} border rounded-xl px-3 py-2.5 text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
+
                         </div>
 
+                        <!-- TANGGAL KEMBALI -->
+                        <div class="space-y-1">
 
+                            <label for="tanggal_kembali"
+                                class="block text-xs font-semibold {{ $isLight ? 'text-gray-700' : 'text-emerald-200' }}">
 
-                        <!-- 3. Form & Tombol Filter -->
-                        <form action="" method="GET" class="flex flex-wrap items-center gap-3" id="filter-form">
+                                <i data-lucide="calendar-clock" class="w-3.5 h-3.5 inline"></i>
+                                Tanggal Kembali
+                            </label>
 
-                            <!-- Input Tersembunyi untuk URL PHP -->
-                            <input type="hidden" name="tanggal_sewa" id="input-tanggal-sewa" value="{{ $tanggalSewa }}">
+                            <input type="date" id="tanggal_kembali" name="tanggal_kembali" value="{{ $tanggalKembali }}"
+                                min="{{ $tanggalSewa && $tanggalSewa >= $tanggalHariIni ? $tanggalSewa : $tanggalHariIni }}"
+                                required
+                                class="{{ $isLight ? 'bg-white border-gray-300 text-gray-800' : 'bg-[#121c18] border-emerald-600/40 text-white' }} border rounded-xl px-3 py-2.5 text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
 
-                            <!-- Container Date Picker Dropdown -->
-                            <div class="relative">
+                        </div>
 
-                                <!-- Tombol Trigger Utama -->
-                                <button type="button" id="dropdown-btn"
-                                    class="{{ $isLight ? 'bg-white border-gray-300 text-gray-700 hover:bg-emerald-50' : 'bg-[#121c18] border-emerald-600/40 text-emerald-200 hover:bg-emerald-900/60' }} border text-xs font-medium px-4 py-2.5 rounded-xl flex items-center gap-2 transition shadow-sm cursor-pointer select-none">
-                                    <i data-lucide="calendar" class="w-4 h-4 text-emerald-600"></i>
-                                    <span id="button-text">{{ $tanggalSewa ? $tanggalSewa : 'Pilih Tanggal Sewa' }}</span>
-                                    <i id="chevron-icon" data-lucide="chevron-down"
-                                        class="w-3.5 h-3.5 text-gray-400 transition-transform duration-200"></i>
-                                </button>
+                        <!-- PERTAHANKAN FILTER KATEGORI -->
+                        @if (request('category'))
+                            <input type="hidden" name="category" value="{{ request('category') }}">
+                        @endif
 
-                                <!-- Popover Kalender Dropdown -->
-                                <div id="calendar-dropdown"
-                                    class="absolute left-0 mt-2 w-72 bg-white rounded-3xl shadow-2xl border border-gray-100 p-5 z-[999] text-gray-700 hidden">
+                        <!-- PERTAHANKAN PENCARIAN -->
+                        @if (request('cari'))
+                            <input type="hidden" name="cari" value="{{ request('cari') }}">
+                        @endif
 
-                                    <!-- Header Navigasi Bulan & Tahun -->
-                                    <div class="flex items-center justify-between mb-4 px-2">
-                                        <button type="button" id="prev-month"
-                                            class="p-1 hover:bg-gray-100 rounded-full transition">
-                                            <i data-lucide="chevron-left" class="w-4 h-4 text-gray-800"></i>
-                                        </button>
-                                        <h3 id="month-year-title"
-                                            class="text-xs font-bold tracking-wider text-gray-900 uppercase">NOVEMBER 2026
-                                        </h3>
-                                        <button type="button" id="next-month"
-                                            class="p-1 hover:bg-gray-100 rounded-full transition">
-                                            <i data-lucide="chevron-right" class="w-4 h-4 text-gray-800"></i>
-                                        </button>
-                                    </div>
+                        <!-- TOMBOL TERAPKAN -->
+                        <button type="submit"
+                            class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition shadow-sm">
 
-                                    <!-- Nama-Nama Hari -->
-                                    <div
-                                        class="grid grid-cols-7 gap-1 text-center mb-2 text-xs font-medium text-gray-400 select-none">
-                                        <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
-                                    </div>
+                            Terapkan
+                        </button>
 
-                                    <!-- Grid Tanggal -->
-                                    <div id="calendar-grid"
-                                        class="grid grid-cols-7 gap-y-1 gap-x-0 text-center text-xs font-medium">
-                                    </div>
+                        <!-- RESET TANGGAL -->
+                        <a href="{{ route('home', request()->only('category', 'cari')) }}"
+                            class="{{ $isLight ? 'bg-white border-gray-300 text-gray-700 hover:bg-emerald-50' : 'bg-[#121c18] border-emerald-600/40 text-emerald-200 hover:bg-emerald-900/60' }} border text-xs font-medium px-4 py-2.5 rounded-xl transition">
 
-                                    <!-- Tombol Lanjut -->
-                                    <div class="mt-4 flex justify-end">
-                                        <button type="button" id="btn-lanjut"
-                                            class="bg-[#8cf8cd] hover:bg-[#6ef5be] text-emerald-950 font-bold text-xs px-5 py-2 rounded-full transition shadow-sm uppercase tracking-wider cursor-pointer">
-                                            LANJUT
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
+                            Reset Tanggal
+                        </a>
 
-                            <!-- Tombol Semua Filter (Reset Murni URL) -->
-                            <a href="{{ route('home', request()->only('tanggal_sewa')) }}"
-                                class="{{ $isLight
-                                    ? 'bg-white border-gray-300 text-gray-700 hover:bg-emerald-50'
-                                    : 'bg-[#121c18] border-emerald-600/40 text-emerald-200 hover:bg-emerald-900/60' }}
-                                    border text-xs font-medium px-4 py-2.5 rounded-xl flex items-center gap-2 transition shadow-sm cursor-pointer">
-
-                                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-gray-500"></i>
-                                <span>Semua Filter</span>
-                            </a>
-                        </form>
-                    </div>
+                    </form>
                 </div>
 
-
-                <!-- Judul Section Kategori Berwarna Oranye -->
-                @php
-                    $tanggalSewaAktif = request('tanggal_sewa');
-                @endphp
-
-                @if ($tanggalSewaAktif)
+                <!-- JUDUL KATEGORI -->
+                @if ($tanggalSewa && $tanggalKembali)
                     <div class="mb-6">
+
                         <h3
                             class="text-3xl font-extrabold tracking-wide text-amber-500 uppercase font-serif drop-shadow-sm">
                             {{ $selectedCategory ? ucfirst($selectedCategory) : 'Semua Kategori' }}
                         </h3>
+
                         <div class="w-24 h-1 bg-amber-500/60 rounded-full mt-1"></div>
+
                     </div>
-                @else
                 @endif
 
-                <!-- List Produk -->
+                <!-- LIST PRODUK -->
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 
                     @foreach ($products as $index => $product)
                         <div
                             class="{{ $isLight ? 'bg-white border-gray-200 hover:border-emerald-400 shadow-sm' : 'bg-[#182621] border-emerald-900/60 hover:border-emerald-600/40 shadow-md' }} border rounded-2xl p-4 flex flex-col justify-between transition">
 
+                            <!-- GAMBAR DAN DETAIL PRODUK -->
                             <div class="flex items-start gap-4">
-                                <!-- Gambar Produk -->
+
                                 <img src="{{ $product['image'] }}" alt="{{ $product['name'] }}"
                                     class="w-24 h-24 rounded-xl object-cover {{ $isLight ? 'border-gray-200' : 'border-emerald-900/80' }} border shrink-0">
 
-                                <!-- Detail Singkat -->
                                 <div class="flex-1 space-y-1">
+
                                     <h4 class="text-base font-bold {{ $isLight ? 'text-gray-900' : 'text-white' }}">
                                         {{ $product['name'] }}
                                     </h4>
 
                                     <div
                                         class="{{ $isLight ? 'text-emerald-700' : 'text-emerald-400' }} font-bold text-sm">
+
                                         Rp {{ $product['price'] }}
+
                                         <span
                                             class="text-xs font-normal {{ $isLight ? 'text-gray-500' : 'text-emerald-100/60' }}">
                                             / hari
                                         </span>
+
                                     </div>
+
                                 </div>
+
                             </div>
 
-                            <!-- KONTROL SEWA (Hanya muncul jika sudah memilih tanggal sewa) -->
-                            @if ($tanggalSewaAktif)
-                                <div
-                                    class="mt-4 pt-3 border-t {{ $isLight ? 'border-gray-100' : 'border-emerald-900/40' }} space-y-3">
+                            <!-- KONTROL SEWA SELALU MUNCUL -->
+                            <div
+                                class="mt-4 pt-3 border-t {{ $isLight ? 'border-gray-100' : 'border-emerald-900/40' }} space-y-3">
 
-                                    <!-- Form Aksi Sewa Murni PHP -->
-                                    <form action="" method="POST" class="space-y-3">
-                                        @csrf
-                                        <!-- Bawa serta data tanggal sewa agar tidak hilang -->
-                                        <input type="hidden" name="tanggal_sewa" value="{{ $tanggalSewaAktif }}">
-                                        <input type="hidden" name="product_name" value="{{ $product['name'] }}">
+                                <form action="{{ route('katalogalat.keranjang') }}" method="GET" class="space-y-3">
 
-                                        <!-- Input Jumlah / Kuantitas Manual via Angka (Tanpa JS) -->
-                                        <div
-                                            class="flex items-center justify-between text-xs font-medium {{ $isLight ? 'text-gray-700' : 'text-emerald-200' }}">
-                                            <span>Jumlah unit:</span>
+                                    <!-- DATA PRODUK -->
+                                    <input type="hidden" name="product_name" value="{{ $product['name'] }}">
+
+                                    <input type="hidden" name="harga" value="{{ $product['price'] }}">
+
+                                    <!-- DATA TANGGAL -->
+                                    <input type="hidden" name="tanggal_sewa" value="{{ $tanggalSewa }}">
+
+                                    <input type="hidden" name="tanggal_kembali" value="{{ $tanggalKembali }}">
+
+                                    <!-- JUMLAH UNIT -->
+
+                                    <!-- JUMLAH UNIT + / - -->
+                                    <div
+                                        class="flex items-center justify-between text-xs font-medium {{ $isLight ? 'text-gray-700' : 'text-emerald-200' }}">
+
+                                        <span>Jumlah unit:</span>
+
+                                        <div class="flex items-center gap-3">
+
+                                            <!-- TOMBOL MINUS -->
+                                            <button type="button"
+                                                class="btn-qty-minus w-8 h-8 rounded-lg flex items-center justify-center transition
+            {{ $isLight ? 'bg-gray-100 hover:bg-gray-200 text-gray-700' : 'bg-emerald-950 hover:bg-emerald-900 text-emerald-300' }}">
+                                                <i data-lucide="minus" class="w-4 h-4"></i>
+                                            </button>
+
+                                            <!-- JUMLAH -->
                                             <input type="number" name="qty" value="1" min="1"
-                                                max="10"
-                                                class="w-16 text-center bg-emerald-500/10 border {{ $isLight ? 'border-gray-300 text-gray-800' : 'border-emerald-600/40 text-white' }} py-1 rounded-xl text-xs font-bold focus:outline-none">
+                                                max="10" readonly
+                                                class="qty-input w-10 text-center bg-transparent border-none font-bold text-sm
+            {{ $isLight ? 'text-gray-800' : 'text-white' }} focus:outline-none">
+
+                                            <!-- TOMBOL PLUS -->
+                                            <button type="button"
+                                                class="btn-qty-plus w-8 h-8 rounded-lg flex items-center justify-center transition
+            {{ $isLight ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-700' : 'bg-emerald-900/60 hover:bg-emerald-800 text-emerald-300' }}">
+                                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                            </button>
+
                                         </div>
+                                    </div>
 
-                                        <!-- Tombol Aksi (Lihat Detail & Tombol Sewa) -->
-                                        <div class="flex items-center gap-2">
-                                            <a href="{{ route('katalogalat.detail') }}"
-                                                class="{{ $isLight ? 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border-emerald-200' : 'text-emerald-300 hover:text-white bg-emerald-950/80 hover:bg-emerald-900 border-emerald-800/60' }} flex-1 text-center text-xs font-medium py-2 rounded-xl border transition">
-                                                Lihat Detail
-                                            </a>
 
-                                            <a href="{{ route('katalogalat.keranjang') }}"
-                                                class="flex-1 bg-[#0f382b] hover:bg-[#164e3d] text-emerald-100 text-xs font-bold py-2 rounded-xl transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
-                                                <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
-                                                Sewa
-                                            </a>
-                                        </div>
-                                    </form>
+                                    <!-- TOMBOL SEWA -->
+                                    <button type="submit"
+                                        class="w-full bg-[#0f382b] hover:bg-[#164e3d] text-emerald-100 text-xs font-bold py-3 rounded-xl transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
 
-                                </div>
-                            @else
-                                <!-- Jika BELUM memilih tanggal sewa, tombol Sewa disembunyikan -->
-                                <div
-                                    class="mt-4 pt-3 border-t {{ $isLight ? 'border-gray-100' : 'border-emerald-900/40' }}">
-                                    <a href="{{ route('katalogalat.detail') }}"
-                                        class="{{ $isLight ? 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border-emerald-200' : 'text-emerald-300 hover:text-white bg-emerald-950/80 hover:bg-emerald-900 border-emerald-800/60' }} block text-center text-xs font-medium py-2 rounded-xl border transition">
-                                        Lihat Detail
-                                    </a>
-                                </div>
-                            @endif
+                                        <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+
+                                        Sewa Sekarang
+
+                                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+
+                                    </button>
+
+                                </form>
+
+                            </div>
 
                         </div>
                     @endforeach
-                </div>
 
+                </div>
 
             </section>
 
-
-
-
         </main>
+
     </div>
 
-    <!-- Script Vanilla JavaScript (Dijamin Berfungsi) -->
+    <!-- JAVASCRIPT VALIDASI TANGGAL -->
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            const btn = document.getElementById("dropdown-btn");
-            const dropdown = document.getElementById("calendar-dropdown");
-            const chevron = document.getElementById("chevron-icon");
-            const calendarGrid = document.getElementById("calendar-grid");
-            const monthYearTitle = document.getElementById("month-year-title");
-            const btnLanjut = document.getElementById("btn-lanjut");
-            const inputTanggalSewa = document.getElementById("input-tanggal-sewa");
-            const buttonText = document.getElementById("button-text");
-            const filterForm = document.getElementById("filter-form");
+        document.addEventListener('DOMContentLoaded', function() {
 
-            const monthNames = [
-                "JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI",
-                "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"
-            ];
+            const tanggalSewa = document.getElementById('tanggal_sewa');
+            const tanggalKembali = document.getElementById('tanggal_kembali');
+            const filterForm = document.getElementById('filter-form');
 
-            const now = new Date();
-            let currentMonth = now.getMonth();
-            let currentYear = now.getFullYear();
-            let selectedStart = null;
-            let selectedEnd = null;
+            if (!tanggalSewa || !tanggalKembali) return;
 
-            // Ambil tanggal awal dari input, URL query (?tanggal_sewa=...), atau sessionStorage
-            const urlParams = new URLSearchParams(window.location.search);
-            const savedDate = (
-                (inputTanggalSewa && inputTanggalSewa.value.trim()) ||
-                urlParams.get("tanggal_sewa") ||
-                sessionStorage.getItem("selectedTanggalSewa") ||
-                ""
-            ).trim();
+            // TANGGAL SEKARANG SESUAI WAKTU LOKAL BROWSER
+            const sekarang = new Date();
 
-            if (savedDate) {
-                const match = savedDate.match(
-                    /^(\d{1,2})(?:\s*[–-]\s*(\d{1,2}))?\s+([A-ZÀ-ÿ]+)\s+(\d{4})$/i
-                );
+            const localToday = new Date(
+                sekarang.getTime() - sekarang.getTimezoneOffset() * 60000
+            ).toISOString().slice(0, 10);
 
-                if (match) {
-                    const startDay = parseInt(match[1], 10);
-                    const endDay = match[2] ? parseInt(match[2], 10) : null;
-                    const monthName = match[3].toUpperCase();
-                    const year = parseInt(match[4], 10);
-                    const monthIndex = monthNames.indexOf(monthName);
+            // TANGGAL SEWA TIDAK BOLEH KURANG DARI HARI INI
+            tanggalSewa.min = localToday;
 
-                    if (monthIndex !== -1) {
-                        currentMonth = monthIndex;
-                        currentYear = year;
-                        selectedStart = startDay;
-                        selectedEnd = endDay;
+            // TANGGAL KEMBALI MINIMAL SAMA DENGAN TANGGAL SEWA
+            function updateTanggalKembali() {
 
-                        if (inputTanggalSewa && !inputTanggalSewa.value.trim()) {
-                            inputTanggalSewa.value = savedDate;
-                        }
-                        if (buttonText) {
-                            buttonText.innerText = savedDate;
-                        }
-                    }
-                }
-            }
+                tanggalKembali.min = tanggalSewa.value || localToday;
 
-            function renderCalendar() {
-                if (!calendarGrid || !monthYearTitle) return;
-
-                monthYearTitle.innerText = `${monthNames[currentMonth]} ${currentYear}`;
-                calendarGrid.innerHTML = "";
-
-                const firstDayIndex = new Date(currentYear, currentMonth, 1).getDay();
-                const offset = firstDayIndex === 0 ? 6 : firstDayIndex - 1;
-                const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
-
-                for (let i = 0; i < offset; i++) {
-                    calendarGrid.appendChild(document.createElement("div"));
+                if (
+                    tanggalKembali.value &&
+                    tanggalKembali.value < tanggalKembali.min
+                ) {
+                    tanggalKembali.value = '';
                 }
 
-                for (let day = 1; day <= totalDays; day++) {
-                    const dayBtn = document.createElement("button");
-                    dayBtn.type = "button";
-                    dayBtn.innerText = day;
-
-                    const baseClass =
-                        "w-8 h-8 mx-auto flex items-center justify-center rounded-full transition-all text-gray-800 hover:bg-emerald-100 cursor-pointer ";
-
-                    if (day === selectedStart || day === selectedEnd) {
-                        dayBtn.className = baseClass + "bg-[#3bf4b5] text-white font-semibold shadow-sm";
-                    } else if (selectedStart && selectedEnd && day > selectedStart && day < selectedEnd) {
-                        dayBtn.className = baseClass + "bg-[#d5f9e9] text-emerald-900 font-medium";
-                    } else {
-                        dayBtn.className = baseClass;
-                    }
-
-                    dayBtn.addEventListener("click", function(e) {
-                        e.stopPropagation();
-
-                        if (!selectedStart || (selectedStart && selectedEnd)) {
-                            selectedStart = day;
-                            selectedEnd = null;
-                        } else if (day >= selectedStart) {
-                            selectedEnd = day;
-                        } else {
-                            selectedStart = day;
-                            selectedEnd = null;
-                        }
-                        renderCalendar();
-                    });
-
-                    calendarGrid.appendChild(dayBtn);
-                }
             }
 
-            if (btn && dropdown) {
-                btn.addEventListener("click", function(e) {
-                    e.stopPropagation();
-                    dropdown.classList.toggle("hidden");
-                    if (chevron) chevron.classList.toggle("rotate-180");
-                    renderCalendar();
-                });
+            tanggalSewa.addEventListener('change', updateTanggalKembali);
 
-                dropdown.addEventListener("click", function(e) {
-                    e.stopPropagation();
-                });
+            updateTanggalKembali();
 
-                document.addEventListener("click", function(e) {
-                    if (!dropdown.contains(e.target) && !btn.contains(e.target)) {
-                        dropdown.classList.add("hidden");
-                        if (chevron) chevron.classList.remove("rotate-180");
-                    }
-                });
-            }
+            // VALIDASI SEBELUM FILTER DIKIRIM
+            if (filterForm) {
 
-            const prevMonthBtn = document.getElementById("prev-month");
-            const nextMonthBtn = document.getElementById("next-month");
+                filterForm.addEventListener('submit', function(event) {
 
-            if (prevMonthBtn) {
-                prevMonthBtn.addEventListener("click", function(e) {
-                    e.stopPropagation();
-                    if (currentMonth === 0) {
-                        currentMonth = 11;
-                        currentYear--;
-                    } else {
-                        currentMonth--;
-                    }
-                    renderCalendar();
-                });
-            }
+                    if (!tanggalSewa.value || !tanggalKembali.value) {
 
-            if (nextMonthBtn) {
-                nextMonthBtn.addEventListener("click", function(e) {
-                    e.stopPropagation();
-                    if (currentMonth === 11) {
-                        currentMonth = 0;
-                        currentYear++;
-                    } else {
-                        currentMonth++;
-                    }
-                    renderCalendar();
-                });
-            }
+                        event.preventDefault();
 
-            if (btnLanjut) {
-                btnLanjut.addEventListener("click", function(e) {
-                    e.stopPropagation();
+                        alert('Silakan pilih tanggal sewa dan tanggal kembali terlebih dahulu.');
 
-                    const mName = monthNames[currentMonth];
-                    let formattedDate = "";
-
-                    if (selectedStart && selectedEnd) {
-                        formattedDate = `${selectedStart} – ${selectedEnd} ${mName} ${currentYear}`;
-                    } else if (selectedStart) {
-                        formattedDate = `${selectedStart} ${mName} ${currentYear}`;
-                    } else {
-                        alert("Silakan pilih tanggal terlebih dahulu!");
                         return;
                     }
 
-                    if (inputTanggalSewa) {
-                        inputTanggalSewa.value = formattedDate;
-                    }
-                    if (buttonText) {
-                        buttonText.innerText = formattedDate;
-                    }
-                    sessionStorage.setItem("selectedTanggalSewa", formattedDate);
-                    sessionStorage.setItem("hikeMateScrollPosition", String(window.scrollY));
+                    if (tanggalSewa.value < localToday) {
 
-                    if (dropdown) dropdown.classList.add("hidden");
-                    if (chevron) chevron.classList.remove("rotate-180");
+                        event.preventDefault();
 
-                    if (filterForm) {
-                        filterForm.submit();
-                    }
-                });
-            }
+                        alert('Tanggal sewa tidak boleh sebelum hari ini.');
 
-            // Kembalikan & simpan posisi scroll tanpa loncat ke atas
-            const scrollKey = "hikeMateScrollPosition";
-            const savedPosition = sessionStorage.getItem(scrollKey);
-
-            if (savedPosition !== null) {
-                requestAnimationFrame(() => {
-                    window.scrollTo({
-                        top: Number(savedPosition),
-                        behavior: "instant"
-                    });
-                    sessionStorage.removeItem(scrollKey);
-                });
-            }
-
-            document.querySelectorAll("a[href]").forEach(function(link) {
-                link.addEventListener("click", function(event) {
-                    if (
-                        event.ctrlKey ||
-                        event.shiftKey ||
-                        event.metaKey ||
-                        event.button !== 0 ||
-                        link.target === "_blank" ||
-                        link.hasAttribute("download")
-                    ) {
                         return;
                     }
 
-                    const href = link.getAttribute("href");
-                    if (!href || href.startsWith("#")) return;
+                    if (tanggalKembali.value < tanggalSewa.value) {
 
-                    const url = new URL(link.href, window.location.href);
-                    if (url.origin === window.location.origin) {
-                        sessionStorage.setItem(scrollKey, String(window.scrollY));
+                        event.preventDefault();
+
+                        alert('Tanggal kembali tidak boleh sebelum tanggal sewa.');
+
+                        return;
                     }
-                });
-            });
 
-            document.querySelectorAll("form").forEach(function(form) {
-                form.addEventListener("submit", function() {
-                    sessionStorage.setItem(scrollKey, String(window.scrollY));
-                });
-            });
-
-            // Switcher Katalog & Vendor (warna kuning saat dipilih, mendukung mode terang & gelap)
-            const items = document.querySelectorAll("#nav-tabs .nav-item");
-            const panels = document.querySelectorAll(".tab-panel");
-
-            function activateTab(selectedItem) {
-                if (!selectedItem) return;
-
-                const isLightMode =
-                    document.documentElement.classList.contains("light") ||
-                    document.body.classList.contains("light") ||
-                    document.body.dataset.theme === "light";
-
-                const activeBtnClasses = ["bg-[#F5A623]", "text-[#0B251C]", "shadow-md"];
-                const inactiveBtnClasses = isLightMode ? ["text-gray-700", "hover:text-[#0B251C]",
-                    "hover:bg-emerald-50"
-                ] : ["text-gray-300", "hover:text-white", "hover:bg-white/5"];
-
-                const activeBadgeClasses = ["bg-black/15", "text-[#0B251C]"];
-                const inactiveBadgeClasses = isLightMode ? ["bg-emerald-100", "text-emerald-800"] : ["bg-[#133B2E]",
-                    "text-emerald-400"
-                ];
-
-                items.forEach(function(el) {
-                    el.classList.remove(
-                        "bg-[#F5A623]", "text-[#0B251C]", "shadow-md",
-                        "text-gray-300", "text-gray-700", "hover:text-white",
-                        "hover:text-[#0B251C]", "hover:bg-white/5", "hover:bg-emerald-50"
-                    );
-                    el.classList.add(...inactiveBtnClasses);
-
-                    const badge = el.querySelector(".badge");
-                    if (badge) {
-                        badge.classList.remove(
-                            "bg-black/15", "text-[#0B251C]",
-                            "bg-[#133B2E]", "text-emerald-400",
-                            "bg-emerald-100", "text-emerald-800"
-                        );
-                        badge.classList.add(...inactiveBadgeClasses);
-                    }
                 });
 
-                selectedItem.classList.remove(...inactiveBtnClasses);
-                selectedItem.classList.add(...activeBtnClasses);
-
-                const activeBadge = selectedItem.querySelector(".badge");
-                if (activeBadge) {
-                    activeBadge.classList.remove(...inactiveBadgeClasses);
-                    activeBadge.classList.add(...activeBadgeClasses);
-                }
-
-                if (panels.length > 0) {
-                    panels.forEach(function(panel) {
-                        panel.classList.add("hidden");
-                    });
-                    const targetId = selectedItem.getAttribute("data-target");
-                    if (targetId) {
-                        const targetPanel = document.getElementById(targetId);
-                        if (targetPanel) {
-                            targetPanel.classList.remove("hidden");
-                        }
-                    }
-                }
             }
 
-            items.forEach(function(item) {
-                item.addEventListener("click", function(e) {
-                    const targetId = item.getAttribute("data-target");
-                    if (targetId) {
-                        e.preventDefault();
-                    }
-                    activateTab(item);
-                });
-            });
         });
+
+
+
+// KONTROL JUMLAH UNIT (+ / -)
+document.querySelectorAll('form').forEach(function(form) {
+
+    const minus = form.querySelector('.btn-qty-minus');
+    const plus = form.querySelector('.btn-qty-plus');
+    const qtyInput = form.querySelector('.qty-input');
+
+    if (!minus || !plus || !qtyInput) return;
+
+    minus.addEventListener('click', function() {
+        let qty = parseInt(qtyInput.value) || 1;
+
+        if (qty > 1) {
+            qtyInput.value = qty - 1;
+        }
+    });
+
+    plus.addEventListener('click', function() {
+        let qty = parseInt(qtyInput.value) || 1;
+
+        if (qty < 10) {
+            qtyInput.value = qty + 1;
+        }
+    });
+
+});
+
     </script>
 @endsection

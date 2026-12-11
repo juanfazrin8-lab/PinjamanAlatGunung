@@ -1,5 +1,6 @@
 @extends('layouts.app')
 
+
 @section('content')
     @php
         $isLight = session('theme', 'dark') === 'light';
@@ -179,7 +180,8 @@
                                         </span>
                                         <input id="password" name="password" type="password" required
                                             placeholder="Masukkan kata sandi"
-                                            class="login-input w-full rounded-xl border py-2.5 pr-10 pl-10 text-xs transition focus:border-[#0f5c41] focus:ring-2 focus:ring-[#0f5c41]/20 focus:outline-none sm:text-sm {{ $isLight ? 'border-slate-200 bg-slate-50/70 text-slate-900 placeholder-slate-400 focus:bg-white' : 'border-emerald-900/80 bg-[#081712] text-slate-100 placeholder-emerald-200/35 focus:bg-[#091c15]' }}">
+                                            class="login-input w-full rounded-xl border py-2.5 pr-10 pl-10 text-xs transition focus:border-[#0f5c41] focus:ring-2 focus:ring-[#0f5c41]/20 focus:outline-none sm:text-sm {{ $isLight ? 'border-slate-200 bg-slate-50/70 text-slate-900 placeholder-slate-400 focus:bg-white' : 'border-emerald-900/80 bg-[#081712] text-slate-100 placeholder-emerald-200/35 focus:bg-[#091c15]' }}"
+                                            >
                                         <button type="button" onclick="togglePasswordVisibility()"
                                             aria-label="Tampilkan atau sembunyikan kata sandi"
                                             class="absolute inset-y-0 right-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-emerald-200 cursor-pointer">
@@ -208,9 +210,7 @@
                                         <span>Simpan sesi login di perangkat kasir ini</span>
                                     </label>
 
-                                    <span class="text-[10px] font-mono text-slate-400">
-                                        IP: {{ request()->ip() ?? '192.168.1.104' }}
-                                    </span>
+                                    
                                 </div>
 
                                 {{-- Tombol Submit --}}
@@ -259,10 +259,10 @@
                         Status Hari Ini: <strong class="text-white">18 Pesanan Siap Diambil di Basecamp</strong>
                     </span>
                     <span class="hidden sm:inline text-white/20">|</span>
-                    <span class="inline-flex items-center gap-1.5">
+                    {{-- <span class="inline-flex items-center gap-1.5">
                         <span class="text-amber-300">🛡</span>
                         94% Armada Siap Pakai &amp; Steril
-                    </span>
+                    </span> --}}
                     <span class="hidden sm:inline text-white/20">|</span>
                     <span class="inline-flex items-center gap-1.5">
                         <span class="text-amber-300">🕒</span>
